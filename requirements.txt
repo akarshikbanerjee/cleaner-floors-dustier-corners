@@ -4,3 +4,4 @@ pyarrow
 textstat
 fastembed
 scikit-learn
+openpyxl
