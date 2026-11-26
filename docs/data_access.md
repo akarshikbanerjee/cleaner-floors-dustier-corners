@@ -1,0 +1,17 @@
+# Data access check (2026-11-26)
+
+All checks were run live on 2026-11-26 from the author's machine. "Verified" means a real request was made and the result read; "Unverified" means it was not.
+
+| Source | Access route | Terms and licence | Rate limits and cost | Coverage found | Status |
+|---|---|---|---|---|---|
+| **OpenAlex** | REST API (`api.openalex.org`); free quarterly snapshot on S3 (~615 GB for works, too large for this project) | All records released under **CC0**. Abstracts are served as an inverted index; abstract text stays the authors'/publishers' copyright, so the project stores it locally and **publishes aggregates only**. | Now metered. No key: a shared $0.10/day per IP. Free key: **$1/day**. List+filter = $0.10 per 1,000 calls (100 records per call), single-record lookups free, search $1 per 1,000. A 20,000-paper pilot is about 200 calls ≈ $0.02. | Economics subfield 2015–2026: 1.26M works with abstracts, but very noisy (book chapters, dissertations, non-English regional journals). NBER series: 14,518 works 2015–2026, 97% with abstracts, 92% with > 5 references. | Verified |
+| **OpenAlex abstract coverage for journals** | — | — | — | **Problem.** For Elsevier economics journals, the share of articles with an abstract jumps from ~5–16% (2019) to ~30–60% (2024). AEA, OUP, Wiley, UChicago, MIT Press, Econometric Society and Springer titles are at ~80–100% in both years. Using all journals would mix a coverage change into any before/after comparison. | Verified (41 journals, 2019 vs 2024) |
+| **arXiv econ** | OAI-PMH or the arXiv API | Metadata (incl. abstracts) is **CC0**. API terms allow retrieving, storing, transforming and sharing metadata, and using article content for research. Full-text licences vary per paper. | One request every 3 seconds, one connection. Free. | econ.* (primary or cross-list) per year: 2018: 637; 2020: 1,542; 2022: 1,760; 2024: 2,292; 2025: 3,063. The archive opened in 2017, so the pre-period is short and the series grows fast. | Verified (counts); pilot download not yet run |
+| **NBER** | Metadata files published at `data.nber.org/nber_paper_chapter_metadata/` | NBER Terms and Conditions: personal, non-commercial use; **no robots or automated means, and no "data mining or similar data gathering or extraction methods", without specific permission**. `data.nber.org/robots.txt` disallows all crawlers. | — | Files are current (latest issue date 2026-11-25) and nearly complete for abstracts. | Verified, **not usable directly without written permission** |
+| **NBER via OpenAlex** | OpenAlex source `S2809516038` | CC0 OpenAlex records | as OpenAlex | 14,518 working papers 2015–2026; dip in abstract and reference coverage in 2022 (958 of 1,080 with abstracts; 825 with > 5 references) | Verified. Whether this route satisfies NBER's terms is a judgement call for the author (see proposal). |
+| **SSRN** | — | Site returns "Content Blocked" to automated requests. No approved route. | — | — | Not used |
+| **Full text** | OpenAlex content API (cached PDFs / TEI) for OA works; arXiv PDFs | Per-paper licences | OpenAlex: $10 per 1,000 PDFs | Not checked per paper | Unverified; abstracts only for the pilot |
+
+## Publication lag
+
+Journal articles dated 2023–2024 were mostly written before late 2022. Working papers (NBER issue date, arXiv v1 date) sit much closer to the writing date. This is a strong reason to place papers in time by their first public appearance (decision D-09) and to use working-paper series as the primary sample.

@@ -1,0 +1,13 @@
+# secrets
+.env
+*.key
+# raw downloads and model outputs (cached locally, never committed)
+data/raw/
+data/cache/
+data/interim/
+models/
+# python
+__pycache__/
+.venv/
+*.pyc
+.DS_Store
