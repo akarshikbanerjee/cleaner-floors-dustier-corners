@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleaner Floors, Dustier Corners</title>
+<meta name="description" content="A descriptive look at how economics working papers changed after late 2022.">
+<link rel="stylesheet" href="style.css?v=4">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8" defer></script>
+<script src="app.js?v=4" defer></script>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>Cleaner Floors, Dustier Corners</h1>
+    <p class="subtitle">Generative AI and the Shape of Economics Research</p>
+    <p class="lede">How did the pool of economics papers change after late 2022? This page describes changes in who writes papers, how abstracts read, what they cite, and how distinctive they are. It is descriptive: it shows what changed around that date, not why.</p>
+    <span class="status" id="status">Loading…</span>
+  </div>
+</header>
+<nav class="toc"><div class="wrap">
+  <a href="#model">The Robot Vacuum Model</a>
+  <a href="#scorecard">Hypotheses</a>
+  <a href="#volume">1 · Volume</a>
+  <a href="#reading">2 · How papers read</a>
+  <a href="#contents">3 · What papers contain</a>
+  <a href="#distinct">4 · Distinctiveness</a>
+  <a href="#limits">5 · What the data can't say</a>
+  <a href="methods.html">Methods</a>
+</div></nav>
+
+<section id="model"><div class="wrap">
+  <div class="kicker">The idea</div>
+  <h2>The Robot Vacuum Model</h2>
+  <p class="section-intro">A paper is a bundle of tasks. A robot vacuum cleans the open floor fast and well, and handles corners less well. AI tools are similar: <b>open-floor tasks</b> (drafting, coding, scanning many papers, running many specifications) are cheap for them; <b>corners</b> (the theoretical argument, close reading, checking that text and tables agree, precise claims about what a result shows) are handled imperfectly. The key assumption: a careful author spends the saved time on corners, while a less careful author spends it on more floor. If that is right, the gap between careful and less careful authors widens, rather than every paper getting worse.</p>
+  <div class="model">
+    <div>
+      <svg id="room" viewBox="0 0 400 300" role="img" aria-label="Floor plan with a robot vacuum. Dust in the corners shows unfinished corner work."></svg>
+      <div class="tasks">
+        <div><b>Open floor</b><br>drafting · coding · literature scans · many specifications</div>
+        <div><b>Corners</b><br>theory · close reading · text–table checks · precise claims</div>
+      </div>
+    </div>
+    <div>
+      <div class="slider">
+        <label for="d">How much work is delegated to AI <span id="dv"></span></label>
+        <input id="d" type="range" min="0" max="100" value="50">
+      </div>
+      <div class="slider">
+        <label for="r">Share of saved time reinvested in corners <span id="rv"></span></label>
+        <input id="r" type="range" min="0" max="100" value="50">
+        <small>0% = all saved time goes to more floor (more output) · 100% = all goes to corners</small>
+      </div>
+      <div class="meters" id="meters"></div>
+      <div id="gapplot" style="height:220px"></div>
+      <p class="note">This is a stylized illustration used to generate predictions, not an estimated model. The numbers are made up to show the shape of the argument. Formulas are on the <a href="methods.html#vacuum">methods page</a>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="scorecard"><div class="wrap">
+  <div class="kicker">Pre-stated hypotheses</div>
+  <h2>Hypotheses scorecard</h2>
+  <p class="section-intro">Hypotheses, measures, expected signs and the result that would count against each were <a href="https://github.com/akarshikbanerjee/cleaner-floors-dustier-corners/blob/main/hypotheses.md">committed before any analysis</a>. Labels follow the pre-stated rule: <i>Supported</i> needs the expected direction with a 95% interval excluding zero on NBER and on arXiv; <i>Mixed</i> if only one source meets that; <i>Not supported</i> otherwise. Every hypothesis is listed, including those not yet testable.</p>
+  <table class="score" id="scoretable"></table>
+</div></section>
+
+<section id="volume"><div class="wrap">
+  <div class="kicker">Section 1 · Extensive margin</div>
+  <h2>What changed in volume and who is publishing</h2>
+  <p class="section-intro">Counts of papers and authors, how many papers each author appears on per year, and where first authors are based.</p>
+  <figure class="chart"><h3 id="h-vol"></h3><div class="plot" id="c-vol"></div>
+    <figcaption>Papers per quarter by first public appearance (NBER issue date; arXiv first-version date). arXiv: papers whose primary category is econ.</figcaption>
+    <div class="caveat"><b>Caveat.</b> arXiv econ is young (opened in 2017) and its growth reflects more economists posting there as well as more papers being written. NBER volume depends on NBER's membership and programs.</div></figure>
+  <div class="grid2">
+    <figure class="chart"><h3 id="h-ppa"></h3><div class="plot" id="c-ppa"></div>
+      <figcaption>Mean number of papers per author per year, counting each author once per paper in that source.</figcaption></figure>
+    <figure class="chart"><h3 id="h-ne"></h3><div class="plot" id="c-ne"></div>
+      <figcaption>Share of papers whose first author's first listed affiliation is outside the US, UK, Ireland, Canada, Australia and New Zealand.</figcaption></figure>
+  </div>
+  <div class="caveat"><b>Caveat.</b> Author identities come from OpenAlex's automatic disambiguation, which can split one person into two or merge two people. "Papers per author" counts only papers in these two sources, not an author's full output.</div>
+</div></section>
+
+<section id="reading"><div class="wrap">
+  <div class="kicker">Section 2 · Intensive margin</div>
+  <h2>What changed in how papers read</h2>
+  <p class="section-intro">Readability and vocabulary of abstracts. Lower Flesch–Kincaid grade means shorter words and sentences.</p>
+  <figure class="chart"><h3 id="h-fk"></h3><div class="plot" id="c-fk"></div>
+    <figcaption>Mean Flesch–Kincaid grade of abstracts per quarter, with 95% intervals.</figcaption></figure>
+  <div class="grid2">
+    <figure class="chart"><h3 id="h-fksd"></h3><div class="plot" id="c-fksd"></div>
+      <figcaption>Standard deviation of Flesch–Kincaid grade across papers in each quarter. Lower means abstracts are more alike.</figcaption></figure>
+    <figure class="chart"><h3 id="h-mk"></h3><div class="plot" id="c-mk"></div>
+      <figcaption>Occurrences per 1,000 words of 23 words reported to have become more common in scientific writing after 2022 (e.g. "delve", "intricate", "pivotal").</figcaption></figure>
+  </div>
+  <div class="caveat"><b>This is a rough proxy, at the corpus level only.</b> A rise in these words is consistent with wider AI use in writing, but the words also spread through ordinary imitation, and many careful writers use them. The rate is never computed or shown for single papers or authors.</div>
+  <div id="card-H1"></div>
+</div></section>
+
+<section id="contents"><div class="wrap">
+  <div class="kicker">Section 3 · Intensive margin</div>
+  <h2>What changed in what papers contain</h2>
+  <p class="section-intro">How many works each paper cites, and how spread out that number is.</p>
+  <figure class="chart"><h3 id="h-ref"></h3><div class="plot" id="c-ref"></div>
+    <figcaption>Mean number of referenced works per paper, as recorded by OpenAlex. Papers with zero recorded references are left out, since zero almost always means the list was not captured.</figcaption>
+    <div class="caveat"><b>Caveat.</b> Reference capture by OpenAlex improves over time and differs by source, which can move this series without any change in how papers cite.</div></figure>
+  <div id="card-H2"></div>
+  <div id="card-H5"></div>
+  <div id="card-H4"></div>
+</div></section>
+
+<section id="distinct"><div class="wrap">
+  <div class="kicker">Section 4 · Intensive margin</div>
+  <h2>How distinctive papers are</h2>
+  <p class="section-intro">Each abstract is turned into a numeric vector with an open embedding model. A paper's distinctiveness is its average distance to the 10 most similar papers from the same source in the previous 12 months. Lower means closer to existing work.</p>
+  <figure class="chart"><h3 id="h-ds"></h3><div class="plot" id="c-ds"></div>
+    <figcaption>Mean distance to the 10 nearest prior-year neighbours, per quarter. Dashed lines: the same measure against a fixed-size random pool of 300 prior papers, which removes the mechanical effect of a growing pool.</figcaption>
+    <div class="caveat"><b>Caveat.</b> When more papers are written, nearest neighbours get closer even if no paper changes, which is why the fixed-pool version is shown. Shared wording (for example from common writing tools) can lower distances without any change in the underlying ideas.</div></figure>
+  <div id="card-H3"></div>
+</div></section>
+
+<section id="limits"><div class="wrap">
+  <div class="kicker">Section 5</div>
+  <h2>What the data can and cannot say</h2>
+  <ul class="section-intro" id="limits-list">
+    <li><b>Timing is not cause.</b> Late 2022 also brought high inflation, the end of pandemic-era research waves, changes in hiring markets and publishing policies. Any before/after difference here could reflect any of these.</li>
+    <li><b>Time is the only adoption proxy.</b> The data cannot tell which papers used AI tools. No paper or author is labelled; there are no AI-text detectors on individual papers.</li>
+    <li><b>Selection.</b> NBER is a selected, mostly US-based and senior group. arXiv econ leans toward econometrics, theory and computational work, and is small before 2020.</li>
+    <li><b>Abstracts, not full papers.</b> Corners such as text–table consistency are mostly invisible in abstracts. Full-text measures need licences this pilot does not have.</li>
+    <li><b>Measurement.</b> Author identities, affiliations and references come from OpenAlex and contain errors; coverage changes over time.</li>
+    <li><b>Not yet measured.</b> LLM-coded content (theory share, depth, methods), the grammar-error rate, career stage and coding background are still being built, so H1, H4, H6 and H7 have no label yet.</li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap">
+  <p id="foot"></p>
+  <p>Data: OpenAlex (CC0) and arXiv metadata (CC0). Only aggregates are published here. Code and the pre-registered hypotheses: <a href="https://github.com/akarshikbanerjee/cleaner-floors-dustier-corners">GitHub</a>.</p>
+</div></footer>
+</body>
+</html>

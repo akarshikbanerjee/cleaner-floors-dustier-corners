@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methods · Cleaner Floors, Dustier Corners</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="toc"><div class="wrap"><a href="index.html">← Back to the dashboard</a></div></nav>
+<section class="methods"><div class="wrap">
+  <h2>Methods</h2>
+  <p class="section-intro">How every number on the dashboard was built. The full pipeline, from raw download to these pages, is in the <a href="https://github.com/akarshikbanerjee/cleaner-floors-dustier-corners">repository</a>, with a decision log of every measurement choice.</p>
+
+  <h3>Sample</h3>
+  <table>
+    <tr><th>Source</th><th>Route</th><th>Licence</th><th>Dated by</th></tr>
+    <tr><td>NBER working papers, 2015 onward</td><td>OpenAlex API (source S2809516038)</td><td>OpenAlex records are CC0. NBER's own files are not downloaded: its terms forbid automated access without permission.</td><td>Issue date</td></tr>
+    <tr><td>arXiv, primary category econ.*</td><td>arXiv OAI-PMH for the listing and first-version date; OpenAlex for authors, affiliations and references</td><td>arXiv metadata is CC0</td><td>First-version date</td></tr>
+  </table>
+  <p>Periods: <b>pre</b> = up to November 2022; <b>post</b> = March 2023 onward; December 2022 – February 2023 is a buffer shown on charts (grey band) but left out of comparisons. SSRN is not used (no approved route). Journal articles are not used in the pilot because of publication lags and because OpenAlex abstract coverage for some publishers rises sharply over 2019–2024.</p>
+
+  <h3>Measures</h3>
+  <table>
+    <tr><th>Measure</th><th>Construction</th></tr>
+    <tr><td>Flesch–Kincaid grade, Dale–Chall, sentence length</td><td><code>textstat</code> on the abstract.</td></tr>
+    <tr><td>Lexical diversity (MTLD)</td><td>Measure of Textual Lexical Diversity, bidirectional, threshold 0.72; abstracts under 50 words left out.</td></tr>
+    <tr><td>References per paper</td><td>Count of OpenAlex <code>referenced_works</code>; zero treated as missing.</td></tr>
+    <tr><td>Distinctiveness</td><td>Title + abstract embedded with <code>BAAI/bge-small-en-v1.5</code> (open weights, run locally). Mean cosine distance to the 10 nearest papers from the same source in the prior 365 days. A second version draws a fixed random pool of 300 prior papers.</td></tr>
+    <tr><td>Marker-word rate</td><td>Occurrences per 1,000 words of a fixed list of 23 words reported to have risen in scientific abstracts after 2022 (Kobak et al. 2024; Liang et al. 2024). Corpus-level only.</td></tr>
+    <tr><td>Country</td><td>First author's first listed affiliation country (OpenAlex). English-speaking = US, UK, Ireland, Canada, Australia, New Zealand.</td></tr>
+  </table>
+
+  <h3>Comparisons and labels</h3>
+  <p>Each hypothesis compares the post-period with the pre-period. Intervals are 95% bootstrap intervals (500 draws) that resample papers within calendar month. The "pre-trend" figure is the post-period mean minus a linear trend fitted to pre-period quarterly means and extended forward; it is shown next to every result but does not set the label. Labels follow the rule in <a href="https://github.com/akarshikbanerjee/cleaner-floors-dustier-corners/blob/main/hypotheses.md">hypotheses.md</a>, committed before any analysis.</p>
+
+  <h3>Validation</h3>
+  <p>LLM-coded measures (contribution type, theory depth, identification strategy, data type, methods) will be produced with open-weight models run locally, and shown only after: (1) agreement with ~200 hand-labelled papers (Cohen's kappa ≥ 0.60 for categories, Spearman ρ ≥ 0.60 for scales); (2) a prompt-wording sensitivity test on 1,000 papers; (3) a rerun with a second open-weight model from a different developer. Until then these hypotheses are marked <i>Pending</i>.</p>
+
+  <h3 id="vacuum">The Robot Vacuum Model</h3>
+  <p>A stylized illustration, not an estimated model. With <i>d</i> = share of work delegated to AI and <i>r</i> = share of saved time reinvested in corners:</p>
+  <ul>
+    <li>Open-floor quality: F = 0.85 + 0.15 d</li>
+    <li>Time saved: S = 0.54 d</li>
+    <li>Corner quality: C = 0.85 + d (0.5 r − 0.35)</li>
+    <li>Extra floor covered (more output): (1 − r) S</li>
+  </ul>
+  <p>The gap in corner quality between an author with r = 0.9 and one with r = 0.1 is 0.4 d, which grows with delegation. That widening gap, rather than a uniform decline, is the prediction the hypotheses test.</p>
+
+  <h3>Ethics and scope</h3>
+  <p>Aggregate results only. No author-level flags, no per-paper labels of AI use, no AI-text detectors, no ranking of named people or institutions. Abstracts are stored only on the author's machine and are not published.</p>
+</div></section>
+</body>
+</html>

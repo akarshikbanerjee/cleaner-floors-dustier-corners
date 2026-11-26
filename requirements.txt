@@ -1,0 +1,6 @@
+requests
+pandas
+pyarrow
+textstat
+fastembed
+scikit-learn
