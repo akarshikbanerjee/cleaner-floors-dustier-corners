@@ -35,23 +35,31 @@ Known weaknesses to show on the dashboard: NBER is a selected, US-centred, mostl
 3. Prompt sensitivity: three wordings of the prompt on a 1,000-paper subsample; report pairwise kappa and whether any H4 / H5 contrast changes sign.
 4. Vendor independence: re-code the 200 + 1,000 papers with an open-weight model run locally; report agreement and re-run the H4 / H5 contrasts.
 
-## 4. Estimated LLM cost
+## 4. Cost: $0 plan (revised 2026-11-26 at the author's request)
 
-Assumptions: ~1,300 input tokens per abstract (≈1,000 fixed instructions + ≈300 abstract), ~500 output tokens including brief reasoning, Message Batches (50% discount), no credit taken for prompt caching (so these are upper-end). Prices from Anthropic's current list on 2026-11-26.
+The author asked for no paid services. Every step below uses free tools. The paid Claude option from the first draft is dropped.
 
-| Model | 20k pilot, batch | Validation + sensitivity runs | Total |
-|---|---|---|---|
-| Claude Haiku 5.5 ($0.10 / $0.50 per M tokens) | ~$4 | ~$1 | **~$5** |
-| Claude Sonnet 5.5 ($2 / $10) | ~$76 | ~$15 | **~$90** |
-| Claude Opus 5.5 ($4 / $20) | ~$152 | ~$30 | **~$180** |
-| Open-weight model, local | $0 | $0 | $0 (several hours of compute) |
-| OpenAlex | — | — | < $1, inside the free $1/day key |
-| Embeddings, local | — | — | $0 |
+| Step | Free route | Notes |
+|---|---|---|
+| Metadata | OpenAlex with a free key ($1/day free allowance; the pilot needs about $0.02 of it) and arXiv OAI-PMH | No payment method needed. |
+| LLM coding (primary) | An open-weight model run locally with Ollama on the M4 Pro (48 GB RAM), e.g. Qwen3 8B (5.2 GB) or Gemma 3 12B (8.2 GB) | The model is chosen in phase 2 by agreement with your 200 hand labels. Throughput is unmeasured: the first phase-2 step is a timed run on 50 abstracts. A rough guess is 15–40 hours for 20,000 abstracts, run overnight in chunks and resumable from the cache. |
+| Vendor-independence check | A second open-weight model from a different developer (e.g. Llama 3.1 8B from Meta, or OLMo 2 from AI2, whose training data is public) on the 200 + 1,000 validation papers | Fulfils "results do not depend on one vendor" with two vendors' open models. |
+| Optional closed-model comparison | Claude, run inside this Claude Code session on the 200 validation papers only | Uses your existing Claude plan, not a paid API. It is less reproducible than an API call with a fixed model ID, so it would be reported as a supplementary check. |
+| Fallback if the Mac is too slow or short of disk | Kaggle notebooks (free): 12-hour sessions, 2× T4 or 1× P100 GPU, ~29 GB RAM, 20 GB saved output | Verified from Kaggle's docs on 2026-11-26. The free weekly GPU-hour quota was not stated on the page (unverified). Only CC0 metadata and abstracts would be uploaded, never licensed full text. |
+| Embeddings | Open sentence-embedding model run locally (~0.1–0.5 GB) | $0 |
+| Text measures | textstat, lexicalrichness, LanguageTool (local Java server) | $0 |
+| Hosting | GitHub Pages from a public repository | $0 |
 
-Proposed procedure: code the 200 validation papers with all three Claude models (≈ $3 combined), then pick for the pilot the cheapest model whose agreement with your labels is within 0.05 kappa of the best. **Proposed hard spending cap for phase 2: $150**, enforced in code (the pipeline sums billed tokens from each response and stops before crossing the cap), with every request and response cached on disk by a hash of model + prompt + input so nothing is paid for twice.
+## 5. Storage
 
-## 5. Practical constraints found
+**GitHub does not free up disk space on this Mac.** A git repository keeps a full local copy of everything it tracks, so pushing to GitHub adds a remote copy but deletes nothing locally. GitHub also blocks files over 100 MiB and recommends repositories stay under 1 GB (verified, GitHub docs, 2026-11-26). And raw abstracts and full text cannot go in a public repository: that would redistribute copyrighted text, against the aggregate-only rule.
 
-- **Disk:** the Mac has 8.7 GB free (98% full). The pilot data are small (< 1 GB), but a local open-weight model needs ~5–20 GB. We need either more free space or an external drive for `data/` and `models/`.
-- **Dropbox:** the repository sits in Dropbox. Fine for the code; the `data/` cache is git-ignored and could be pointed outside Dropbox to avoid sync churn.
-- **Keys:** you need a free OpenAlex key (openalex.org/settings/api) and an Anthropic API key, both kept in a git-ignored `.env`.
+What goes on GitHub: code, `hypotheses.md`, docs, the decision log, and the small aggregated JSON files the dashboard reads (expected to be a few MB).
+
+What stays local, git-ignored: the raw download and model-output cache. For 20,000 papers, stored as compressed Parquet, it is expected to be well under 1 GB.
+
+The real space need is the local model weights: 5–9 GB per model, stored by Ollama in `~/.ollama`, outside Dropbox. With 8.7 GB free, the two models can be run one at a time, with each deleted after use. Even so, about 15–20 GB free would make this comfortable. If that is not possible, the coding step moves to Kaggle.
+
+## 6. Full text through the GWU library
+
+Not used in the pilot. Library subscriptions normally allow reading by individuals but forbid systematic or automated downloading, and many publisher licences now restrict feeding licensed text to AI tools. Some publishers offer text-and-data-mining (TDM) routes to subscribing institutions. Whether GWU has such rights for economics journals is **unverified**; GWU Libraries' TDM or scholarly-communication staff can answer that. Until there is a written OK, the project uses abstracts, plus arXiv full text where each paper's licence allows research use.
