@@ -66,7 +66,16 @@ def main():
         r = paper_row(w, "arXiv")
         aid = (w.get("doi") or "").lower().split("arxiv.", 1)[-1]
         created, primary = am.get(aid, (None, None))
-        r.update(arxiv_id=aid, date=created or r["date"], arxiv_primary=primary)  # D-09: v1 date
+        # D-09: date of first appearance. In the OAI 'arXiv' format <created> can be the date of
+        # a later version, so the ID's YYMM (the v1 submission month) is authoritative; the
+        # exact day from <created> is kept only when it falls in that same month (D-19).
+        m = re.match(r"^(\d{2})(\d{2})\.\d{4,5}$", aid)
+        v1_month = f"20{m.group(1)}-{m.group(2)}" if m else None
+        if v1_month:
+            date = created if created and created.startswith(v1_month) else v1_month + "-15"
+        else:
+            date = created or r["date"]
+        r.update(arxiv_id=aid, date=date, arxiv_primary=primary)
         rows.append(r)
     df = pd.DataFrame(rows).drop_duplicates("openalex_id")
     df["date"] = pd.to_datetime(df["date"], errors="coerce")
