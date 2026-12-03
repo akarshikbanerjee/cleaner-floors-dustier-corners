@@ -115,7 +115,11 @@ def run(a):
 
 def collect(a):
     cache = ROOT / "data" / "cache" / "llm" / (a.model.replace(":", "_") + ("_think" if a.think else "")) / a.prompt
-    rows = [json.loads(p.read_text()) for p in cache.glob("*.json")]
+    # Some model outputs contain lone surrogate characters; replace them so parquet can store the text.
+    clean = lambda s: s.encode("utf-8", "replace").decode("utf-8")
+    rows = [json.loads(clean(p.read_text()), object_hook=lambda d: {k: clean(v) if isinstance(v, str) else v
+                                                                   for k, v in d.items()})
+            for p in cache.glob("*.json")]
     out = ROOT / "data" / "interim" / f"llm_{cache.parent.name}_{a.prompt}.parquet"
     pd.DataFrame(rows).to_parquet(out, index=False)
     print(len(rows), "rows ->", out)
